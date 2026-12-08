@@ -1,0 +1,72 @@
+# Renewable Energy Forecasting & BESS Optimization Platform
+
+## Overview
+
+An end to end energy intelligence platform combining data engineering, machine learning, mathematical optimization and financial modelling to forecast renewable energy generation and optimize Battery Energy Storage System (BESS) operations.
+
+The platform integrates German electricity market data, renewable generation data and weather forecasts to develop an intelligent battery dispatch strategy.
+
+## Key Features
+
+- **Data Engineering:** Energy and weather ingestion using Python, Apache Kafka and PySpark.
+- **Time-Series Database:** Historical energy observations stored in PostgreSQL and TimescaleDB.
+- **Machine Learning:** Solar generation, wind generation and electricity price forecasting.
+- **Deterministic Optimization:** Battery charging and discharging optimization using Pyomo.
+- **Stochastic Optimization:** Scenario based optimization under renewable generation and electricity price uncertainty.
+- **Rolling Optimization:** 15 minute rolling horizon battery dispatch.
+- **Financial Modelling:** BESS revenue analysis, NPV, IRR and discounted cash flow calculations using QuantLib.
+- **Interactive Dashboard:** React.js and FastAPI application for forecasting and optimization results.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming | Python |
+| Data Streaming | Apache Kafka |
+| Data Processing | Apache Spark |
+| Database | PostgreSQL, TimescaleDB |
+| Machine Learning | Scikit-learn, XGBoost |
+| Optimization | Pyomo, HiGHS |
+| Financial Modelling | QuantLib |
+| Backend | FastAPI |
+| Frontend | React.js |
+| Deployment | Docker, Docker Compose |
+
+## System Workflow
+
+1. Ingest historical German energy market and weather data.
+2. Process and store time series observations.
+3. Train machine learning models for renewable generation and electricity price forecasting.
+4. Generate forecasts for the optimization engine.
+5. Optimize BESS charging and discharging schedules.
+6. Evaluate uncertainty using stochastic scenarios.
+7. Implement 15 minute rolling horizon optimization.
+8. Calculate financial performance and display results in an interactive dashboard.
+
+## Battery Configuration
+
+Initial simulated battery parameters:
+
+- Energy capacity: 10 MWh
+- Maximum charging power: 5 MW
+- Maximum discharging power: 5 MW
+- Charging efficiency: 95%
+- Discharging efficiency: 95%
+- Minimum state of charge: 10%
+- Maximum state of charge: 90%
+
+All parameters will be configurable.
+
+## Project Roadmap
+
+**Week 1:** Data engineering, energy data ingestion, streaming infrastructure, database development and initial forecasting.
+
+**Week 2:** Machine learning, BESS optimization, stochastic scenarios, rolling dispatch, financial modelling and dashboard integration.
+
+## Project Status
+
+🚧 In Development
+
+## Disclaimer
+
+This project is intended for research, educational and simulation purposes. Battery dispatch and financial results are based on model assumptions and do not represent live trading or guaranteed investment returns.
