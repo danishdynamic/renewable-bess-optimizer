@@ -63,6 +63,15 @@ All parameters will be configurable.
 
 **Week 2:** Machine learning, BESS optimization, stochastic scenarios, rolling dispatch, financial modelling and dashboard integration.
 
+## Data Source & Attribution
+
+This project uses electricity market data provided by **[Bundesnetzagentur | SMARD.de](https://smard.de)**, licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org).
+
+* **Data Provider:** Bundesnetzagentur | SMARD.de
+* **License:** [CC BY 4.0](https://creativecommons.org)
+* **Modifications:** *(Optional: e.g., "Raw time-series data was cleaned, aggregated to hourly intervals, and converted to Parquet format.")*
+
+
 ## Project Status
 
 🚧 In Development
