@@ -53,6 +53,16 @@ With the project's virtual environment active and database settings configured i
 
 The script fetches hourly Berlin data from the Open-Meteo Archive API in UTC, saves the raw response under `data/raw/weather/` and a validated Parquet file under `data/processed/`, then safely upserts into the existing `weather_observations` hypertable.
 
+## Hourly Feature Preparation
+
+With the project's virtual environment active and database settings configured in `.env`, prepare the unified hourly dataset with:
+
+```powershell
+.\.venv\Scripts\python.exe forecasting\prepare_features.py
+```
+
+The script reads the generation, market, and Berlin weather tables in read-only mode, reports source gaps and per-column missing values, and writes `data/processed/energy_features_hourly.parquet`. Missing prices remain null; values are not interpolated.
+
 ## Battery Configuration
 
 Initial simulated battery parameters:
