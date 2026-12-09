@@ -43,6 +43,16 @@ The platform integrates German electricity market data, renewable generation dat
 7. Implement 15 minute rolling horizon optimization.
 8. Calculate financial performance and display results in an interactive dashboard.
 
+## Historical Weather Ingestion
+
+With the project's virtual environment active and database settings configured in `.env`, run:
+
+```powershell
+.\.venv\Scripts\python.exe ingestion\load_open_meteo_weather.py
+```
+
+The script fetches hourly Berlin data from the Open-Meteo Archive API in UTC, saves the raw response under `data/raw/weather/` and a validated Parquet file under `data/processed/`, then safely upserts into the existing `weather_observations` hypertable.
+
 ## Battery Configuration
 
 Initial simulated battery parameters:
