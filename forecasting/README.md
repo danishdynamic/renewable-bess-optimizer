@@ -13,3 +13,7 @@ are not 15-minute production models and do not implement battery optimization.
 The three Day 5 Random Forest ONNX artifacts are verified. The nine Day 6
 HistGradientBoosting ONNX artifacts are unverified and rejected by normal
 inference; isolated diagnostic use requires explicit diagnostic mode.
+
+ONNX and joblib binaries are excluded from Git tracking. Generate or obtain
+them separately; JSON sidecars, verification summaries, source code, and
+configuration remain in the repository.

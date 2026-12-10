@@ -18,6 +18,12 @@ data/processed/
 # Models
 *.pkl
 *.joblib
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.checkpoint
+*.safetensors
 
 # IDE
 .vscode/

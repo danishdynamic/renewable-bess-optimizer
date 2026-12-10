@@ -6,6 +6,9 @@ ONNX artifacts are written under `models/onnx/`. Each file has a JSON sidecar
 containing target, model family/version, ordered feature names, input dtype,
 shape, 60-minute resolution, 60-minute horizon, and hourly-only flags.
 
+ONNX binaries are generated artifacts and are excluded from Git tracking.
+JSON sidecars and verification CSV files are tracked audit records.
+
 Original Day 5 and Day 6 joblib files remain reference implementations.
 
 ## Conversion and verification discipline

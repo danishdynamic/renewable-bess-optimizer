@@ -153,6 +153,11 @@ HistGradientBoosting ONNX artifacts are marked unverified and are rejected
 from normal inference. Diagnostic testing requires explicit opt-in and uses a
 separate diagnostic method, not the normal prediction method.
 
+Model binaries (`.joblib`, `.onnx`, and equivalent checkpoint formats) are
+generated artifacts and are excluded from normal Git tracking. Their tracked
+JSON metadata, verification records, and documentation remain in the
+repository. Regenerate or obtain binaries separately; see [models/README.md](models/README.md).
+
 ## Battery Configuration
 
 Initial simulated battery parameters:
