@@ -1,0 +1,36 @@
+{
+  "coverage": 0.8,
+  "forecast_resolution_minutes": 60,
+  "forecast_horizon_minutes": 60,
+  "model_type": "symmetric split-conformal expansion",
+  "validation_only": true,
+  "targets": {
+    "solar_mw": {
+      "validation_n": 2520,
+      "finite_sample_rank": 2017,
+      "expansion_mw": 138.32473691216728,
+      "score_formula": "max(p10 - actual, actual - p90, 0)",
+      "validation_crossing_count": 488,
+      "validation_crossing_rate": 0.19365079365079366,
+      "validation_clipping_count": 18
+    },
+    "total_wind_mw": {
+      "validation_n": 2520,
+      "finite_sample_rank": 2017,
+      "expansion_mw": 176.81046546200378,
+      "score_formula": "max(p10 - actual, actual - p90, 0)",
+      "validation_crossing_count": 26,
+      "validation_crossing_rate": 0.010317460317460317,
+      "validation_clipping_count": 0
+    },
+    "total_renewable_mw": {
+      "validation_n": 2520,
+      "finite_sample_rank": 2017,
+      "expansion_mw": 449.8631792300357,
+      "score_formula": "max(p10 - actual, actual - p90, 0)",
+      "validation_crossing_count": 130,
+      "validation_crossing_rate": 0.051587301587301584,
+      "validation_clipping_count": 0
+    }
+  }
+}

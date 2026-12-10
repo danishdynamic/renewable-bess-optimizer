@@ -115,6 +115,40 @@ correction and nonnegative clipping. Results and plots are saved under
 `models/uncertainty/hourly/`. These are distinct from future 15-minute
 production forecasting models and do not alter Day 5 artifacts.
 
+## Day 7 Hourly Calibration and ONNX Foundations
+
+Run split-conformal calibration:
+
+```powershell
+.\.venv\Scripts\python.exe forecasting\calibrate_uncertainty.py
+```
+
+The calibration implementation uses sorted, nonnegative P10/P90 intervals and
+the split-conformal score
+`s_i = max(P10_i - actual_i, actual_i - P90_i, 0)`. Its 80% finite-sample
+rank is `ceil((n + 1) * 0.80)`, with `n` and all calibration parameters derived
+from the chronological validation partition only. The held-out test partition
+is final evaluation. Time-series exchangeability and exact 80% coverage are not
+guaranteed. Calibration outputs are separate under
+`reports/forecasting_calibration/`.
+
+Export and inspect ONNX compatibility:
+
+```powershell
+.\.venv\Scripts\python.exe forecasting\export_onnx.py
+```
+
+ONNX candidates and verification results are stored under `models/onnx/`.
+Joblib artifacts remain the reference implementations. An exported file is only
+documented as verified after numerical comparison against its original estimator.
+Random Forest conversion is prioritized; HistGradientBoosting conversion is
+evaluated independently and is not force-converted.
+
+Reusable ONNX inference is implemented in `forecasting/inference.py`. It
+validates ordered feature names, dtype, shape, timestamps, and hourly metadata.
+Current artifacts explicitly declare 60-minute resolution and a 60-minute
+horizon. They are hourly models and are not 15-minute production models.
+
 ## Battery Configuration
 
 Initial simulated battery parameters:
