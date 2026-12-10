@@ -63,6 +63,39 @@ With the project's virtual environment active and database settings configured i
 
 The script reads the generation, market, and Berlin weather tables in read-only mode, reports source gaps and per-column missing values, and writes `data/processed/energy_features_hourly.parquet`. Missing prices remain null; values are not interpolated.
 
+## Renewable Forecasting EDA
+
+With the project's virtual environment active, run the reproducible analysis with:
+
+```powershell
+.\.venv\Scripts\python.exe forecasting\eda.py
+```
+
+The script reads `data/processed/energy_features_hourly.parquet` without modifying it, then writes the findings to `reports/eda_report.md` and PNG charts to `reports/figures/`. Negative electricity prices are retained, and no models are trained.
+
+## Renewable Generation Forecasting Baselines
+
+Install the pinned dependencies from `requirements.txt`, then run:
+
+```powershell
+.\.venv\Scripts\python.exe forecasting\forecast.py
+```
+
+The one-hour-ahead pipeline evaluates persistence, a 24-hour seasonal-naive
+forecast, and separate Random Forest regressors for solar, total wind, and
+total renewable generation. It uses chronological 70%/15%/15% train,
+validation, and test splits. Model features contain target-time calendar
+fields and weather, load, and generation observations available at the forecast
+origin or earlier; validation and test are rolling one-step forecasts, so
+observations from previous hours are available to later forecast origins, but
+future weather and generation are never used. Electricity price is excluded
+from model inputs, so missing prices are neither imputed nor used to discard
+observations.
+
+Predictions, validation/test metrics, the written report, and forecast plots
+are saved under `reports/forecasting/`. Fitted Random Forest artifacts are
+saved under `models/`. The source Parquet and database tables are read-only.
+
 ## Battery Configuration
 
 Initial simulated battery parameters:
