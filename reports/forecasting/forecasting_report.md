@@ -62,3 +62,51 @@
 ## Interpretation notes
 
 Validation metrics support model comparison; test metrics are the held-out final evaluation. R² can be negative when a model performs worse than predicting the test-set mean. No battery optimization or market-price forecasting is included.
+
+## Day 5 audit findings
+
+This audit was read-only for source data, database tables, existing model artifacts, and existing result tables. It did not retrain or overwrite models.
+
+### Verification
+
+- The 16,968 source observations are continuous and timezone-aware UTC.
+- After lagging, 16,800 supervised rows remain. Splits are chronological and disjoint:
+  - Train: 11,760 targets, 2025-01-08 00:00 UTC through 2026-05-12 23:00 UTC.
+  - Validation: 2,520 targets, 2026-05-13 00:00 UTC through 2026-08-25 23:00 UTC.
+  - Test: 2,520 targets, 2026-08-26 00:00 UTC through 2026-12-08 23:00 UTC.
+- Every saved prediction uses `target_time - origin_time = 1 hour`. All three test models share the identical 2,520 timestamps for each target.
+- Origin-time and earlier-hour weather/load/generation features contain no null values in the supervised test rows. The target timestamp, not target observations, supplies calendar fields.
+- Persistence is `y(t-1)` for target `y(t)`. The seasonal-naive value is `y(t-24)`, and direct source-table checks matched every saved baseline value.
+- Existing Random Forest joblib artifacts contain their feature schema, target, horizon, seed 42, and fitted estimator. Re-inference from each artifact reproduces the saved test predictions within floating-point noise (maximum absolute difference below `3e-11 MW`; no material metric difference).
+- Existing tests passed for chronological split, lag alignment, target/future mutation, missing-price handling, and feature preparation. No source, model, or result file was modified by these tests.
+
+### Solar test metrics by daylight
+
+Daytime is defined as a target-hour observation with `shortwave_radiation_wm2 > 0`; nighttime is radiation equal to or below zero.
+
+| Model | Period | n | MAE (MW) | RMSE (MW) | R² |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Persistence | Daytime | 1163 | 4682.4688 | 5723.7702 | 0.8123 |
+| Persistence | Nighttime | 1357 | 51.1714 | 251.4294 | -0.0355 |
+| Seasonal naive (24h) | Daytime | 1163 | 4586.6536 | 7043.0459 | 0.7158 |
+| Seasonal naive (24h) | Nighttime | 1357 | 19.7485 | 112.8833 | 0.7913 |
+| Random Forest | Daytime | 1163 | 1109.6327 | 1513.7395 | 0.9869 |
+| Random Forest | Nighttime | 1357 | 21.2809 | 84.4035 | 0.8833 |
+
+### Solar test error by month
+
+| Month | n | Persistence MAE / RMSE (MW) | Seasonal-naive MAE / RMSE (MW) | Random Forest MAE / RMSE (MW) |
+| --- | ---: | ---: | ---: | ---: |
+| 2026-08 | 144 | 3032.4038 / 4635.5869 | 3487.2226 / 6817.4816 | 629.3432 / 1100.6213 |
+| 2026-09 | 720 | 3233.0313 / 5114.2395 | 2709.8670 / 5447.5914 | 636.5174 / 1153.0541 |
+| 2026-10 | 744 | 2247.1313 / 3903.7608 | 2503.0057 / 5471.4436 | 609.5113 / 1181.2570 |
+| 2026-11 | 720 | 1308.3132 / 2521.8907 | 1326.2429 / 3146.0619 | 380.2198 / 805.0802 |
+| 2026-12 | 192 | 712.7655 / 1338.4271 | 472.2990 / 1137.2672 | 225.1482 / 445.1637 |
+
+### Limitations
+
+- The weather forecast is modeled from contemporaneous and historical observations in the completed feature dataset, not from truly available weather forecasts at issuance time.
+- The test period is August through December 2026 and is not seasonally representative of a full year.
+- Day/night grouping depends on the target-hour observed radiation value, while a strict real-time audit could instead use forecasted radiation or astronomical sunrise/sunset.
+- Nighttime R² is sensitive to the small actual variance and is not a standalone measure of practical performance.
+- No independent external holdout or walk-forward retraining is available beyond the fixed 70/15/15 split.

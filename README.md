@@ -96,6 +96,25 @@ Predictions, validation/test metrics, the written report, and forecast plots
 are saved under `reports/forecasting/`. Fitted Random Forest artifacts are
 saved under `models/`. The source Parquet and database tables are read-only.
 
+## Day 6 Hourly Quantile Forecasting
+
+Run:
+
+```powershell
+.\.venv\Scripts\python.exe forecasting\forecast_uncertainty.py
+```
+
+This adds separate HistGradientBoostingRegressor P10/P50/P90 forecasts for
+solar, total wind, and total renewable hourly generation. The models use only
+the existing chronological training partition and leave the validation partition
+for evaluation and the held-out test partition for final evaluation only.
+
+Raw quantile predictions are preserved before sorted-quantile crossing
+correction and nonnegative clipping. Results and plots are saved under
+`reports/forecasting_uncertainty/`, and hourly model artifacts are saved under
+`models/uncertainty/hourly/`. These are distinct from future 15-minute
+production forecasting models and do not alter Day 5 artifacts.
+
 ## Battery Configuration
 
 Initial simulated battery parameters:
