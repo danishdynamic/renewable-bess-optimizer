@@ -1,4 +1,4 @@
-n,max_absolute_difference,mean_absolute_difference,rmse_difference,verified,input_dtype,shape,target,model_family,conversion
-2520,0.010037658743385691,0.0007017135088156123,0.0013215313917981717,True,float32,"[None, 47]",solar_mw,RandomForestRegressor,success
-2520,0.004121547593967989,0.0004935988853608774,0.0007513108894391266,True,float32,"[None, 47]",total_wind_mw,RandomForestRegressor,success
-2520,0.009240753955964465,0.0011538871198643803,0.0017238964748097028,True,float32,"[None, 47]",total_renewable_mw,RandomForestRegressor,success
+n,max_absolute_difference,mean_absolute_difference,rmse_difference,verified,input_dtype,shape,target,model_family,conversion,numerical_equivalence_tolerance_mw,verification_status,failure_reason
+2520,0.010037658743385691,0.0007017135088156123,0.0013215313917981717,True,float32,"[None, 47]",solar_mw,RandomForestRegressor,success,0.02,verified,
+2520,0.004121547593967989,0.0004935988853608774,0.0007513108894391266,True,float32,"[None, 47]",total_wind_mw,RandomForestRegressor,success,0.02,verified,
+2520,0.009240753955964465,0.0011538871198643803,0.0017238964748097028,True,float32,"[None, 47]",total_renewable_mw,RandomForestRegressor,success,0.02,verified,

@@ -1,10 +1,10 @@
-n,max_absolute_difference,mean_absolute_difference,rmse_difference,verified,input_dtype,shape,target,quantile,model_family,conversion
-2520,159.1072837820775,0.23089704852558396,3.970457090235981,False,float32,"[None, 47]",solar_mw,p10,HistGradientBoostingRegressor,success
-2520,271.9313866828743,0.7462228669977539,8.610272410388616,False,float32,"[None, 47]",solar_mw,p50,HistGradientBoostingRegressor,success
-2520,210.70875450441963,0.4577748598881006,6.906909167826606,False,float32,"[None, 47]",solar_mw,p90,HistGradientBoostingRegressor,success
-2520,38.008428623924374,0.17979391004503698,1.8328134449007636,False,float32,"[None, 47]",total_wind_mw,p10,HistGradientBoostingRegressor,success
-2520,88.60768294806257,0.5694611920246591,3.8194874831008923,False,float32,"[None, 47]",total_wind_mw,p50,HistGradientBoostingRegressor,success
-2520,74.16026877678814,0.36173106896417645,3.5565115238407747,False,float32,"[None, 47]",total_wind_mw,p90,HistGradientBoostingRegressor,success
-2520,114.36019362945262,0.5378271035946917,4.890098882552575,False,float32,"[None, 47]",total_renewable_mw,p10,HistGradientBoostingRegressor,success
-2520,177.6449565846633,0.9566126523575237,7.054478701626475,False,float32,"[None, 47]",total_renewable_mw,p50,HistGradientBoostingRegressor,success
-2520,115.17471795057645,0.5730690725727924,6.2972715704408415,False,float32,"[None, 47]",total_renewable_mw,p90,HistGradientBoostingRegressor,success
+n,max_absolute_difference,mean_absolute_difference,rmse_difference,verified,input_dtype,shape,target,quantile,model_family,conversion,numerical_equivalence_tolerance_mw,verification_status,normal_inference_allowed,diagnostic_mode_allowed,failure_reason
+2520,159.1072837820775,0.23089704852558396,3.970457090235981,False,float32,"[None, 47]",solar_mw,p10,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 159.107284 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,271.9313866828743,0.7462228669977539,8.610272410388616,False,float32,"[None, 47]",solar_mw,p50,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 271.931387 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,210.70875450441963,0.4577748598881006,6.906909167826606,False,float32,"[None, 47]",solar_mw,p90,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 210.708755 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,38.008428623924374,0.17979391004503698,1.8328134449007636,False,float32,"[None, 47]",total_wind_mw,p10,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 38.008429 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,88.60768294806257,0.5694611920246591,3.8194874831008923,False,float32,"[None, 47]",total_wind_mw,p50,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 88.607683 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,74.16026877678814,0.36173106896417645,3.5565115238407747,False,float32,"[None, 47]",total_wind_mw,p90,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 74.160269 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,114.36019362945262,0.5378271035946917,4.890098882552575,False,float32,"[None, 47]",total_renewable_mw,p10,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 114.360194 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,177.6449565846633,0.9566126523575237,7.054478701626475,False,float32,"[None, 47]",total_renewable_mw,p50,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 177.644957 MW exceeds the 0.0001 MW numerical-equivalence tolerance.
+2520,115.17471795057645,0.5730690725727924,6.2972715704408415,False,float32,"[None, 47]",total_renewable_mw,p90,HistGradientBoostingRegressor,success,0.0001,unverified,False,True,Maximum absolute difference 115.174718 MW exceeds the 0.0001 MW numerical-equivalence tolerance.

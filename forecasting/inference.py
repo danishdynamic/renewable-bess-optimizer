@@ -14,7 +14,10 @@ FORECAST_HORIZON_MINUTES = 60
 
 
 class HourlyONNXInference:
-    def __init__(self, onnx_path: str | Path):
+    def __init__(self, onnx_path: str | Path, diagnostic_mode: bool = False):
+        if not isinstance(diagnostic_mode, bool):
+            raise TypeError("diagnostic_mode must be a boolean.")
+        self.diagnostic_mode = diagnostic_mode
         self.onnx_path = Path(onnx_path)
         if not self.onnx_path.is_file():
             raise FileNotFoundError(f"ONNX model not found: {self.onnx_path}")
@@ -22,6 +25,64 @@ class HourlyONNXInference:
         if not metadata_path.is_file():
             raise FileNotFoundError(f"ONNX metadata not found: {metadata_path}")
         self.metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        required_verification_fields = (
+            "verification_status",
+            "verified",
+            "numerical_equivalence",
+            "numerical_equivalence_tolerance_mw",
+            "normal_inference_allowed",
+        )
+        missing_verification_fields = [
+            field
+            for field in required_verification_fields
+            if field not in self.metadata
+        ]
+        if missing_verification_fields:
+            raise ValueError(
+                "Missing ONNX verification metadata: "
+                + ", ".join(missing_verification_fields)
+            )
+        if not isinstance(self.metadata["verified"], bool):
+            raise ValueError("ONNX metadata 'verified' must be boolean.")
+        if not isinstance(self.metadata["numerical_equivalence"], bool):
+            raise ValueError(
+                "ONNX metadata 'numerical_equivalence' must be boolean."
+            )
+        if not isinstance(self.metadata["normal_inference_allowed"], bool):
+            raise ValueError(
+                "ONNX metadata 'normal_inference_allowed' must be boolean."
+            )
+        if self.metadata["verification_status"] not in {"verified", "unverified"}:
+            raise ValueError("ONNX verification_status must be 'verified' or 'unverified'.")
+
+        verification_status = self.metadata["verification_status"]
+        if verification_status == "verified":
+            if not (
+                self.metadata["verified"]
+                and self.metadata["numerical_equivalence"]
+                and self.metadata["normal_inference_allowed"]
+            ):
+                raise ValueError(
+                    "Verified ONNX metadata is internally inconsistent."
+                )
+        elif diagnostic_mode:
+            if not (
+                not self.metadata["verified"]
+                and not self.metadata["numerical_equivalence"]
+                and not self.metadata["normal_inference_allowed"]
+            ):
+                raise ValueError(
+                    "Unverified ONNX metadata is internally inconsistent."
+                )
+            if not self.metadata.get("diagnostic_mode_allowed"):
+                raise ValueError(
+                    "This unverified ONNX model does not allow diagnostic mode."
+                )
+        else:
+            raise ValueError(
+                "Unverified ONNX model rejected from normal inference; "
+                "use diagnostic_mode=True only for isolated diagnostic testing."
+            )
         self.feature_names = list(self.metadata["ordered_feature_names"])
         self.input_dtype = str(self.metadata["input_dtype"])
         self.input_shape = list(self.metadata["input_shape"])
@@ -43,6 +104,40 @@ class HourlyONNXInference:
         self,
         features: pd.DataFrame,
         origin_time: pd.Timestamp | str,
+    ) -> pd.DataFrame:
+        if self.metadata["verification_status"] != "verified":
+            raise ValueError(
+                "Unverified ONNX models cannot use normal predict(); "
+                "use diagnostic_predict() only in explicit diagnostic mode."
+            )
+        if not self.metadata["normal_inference_allowed"]:
+            raise ValueError("This ONNX model is not allowed for normal inference.")
+        return self._predict(features, origin_time, diagnostic=False)
+
+    def diagnostic_predict(
+        self,
+        features: pd.DataFrame,
+        origin_time: pd.Timestamp | str,
+    ) -> pd.DataFrame:
+        if not self.diagnostic_mode:
+            raise ValueError(
+                "Diagnostic prediction requires diagnostic_mode=True."
+            )
+        if self.metadata["verification_status"] == "verified":
+            raise ValueError(
+                "diagnostic_predict() is reserved for unverified ONNX models."
+            )
+        if not self.metadata.get("diagnostic_mode_allowed"):
+            raise ValueError(
+                "This ONNX model is not allowed in diagnostic mode."
+            )
+        return self._predict(features, origin_time, diagnostic=True)
+
+    def _predict(
+        self,
+        features: pd.DataFrame,
+        origin_time: pd.Timestamp | str,
+        diagnostic: bool,
     ) -> pd.DataFrame:
         if not isinstance(features, pd.DataFrame):
             raise TypeError("features must be a pandas DataFrame.")
@@ -93,4 +188,7 @@ class HourlyONNXInference:
             "input_dtype": self.input_dtype,
             "input_shape": f"[{len(features)}, {len(self.feature_names)}]",
             "ordered_feature_names": [tuple(self.feature_names)] * len(features),
+            "verification_status": self.metadata["verification_status"],
+            "verified": self.metadata["verified"],
+            "diagnostic_output": diagnostic,
         })

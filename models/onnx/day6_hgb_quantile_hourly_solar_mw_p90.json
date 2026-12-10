@@ -63,5 +63,17 @@
     null,
     47
   ],
-  "onnxruntime_version": "1.23.2"
+  "onnxruntime_version": "1.23.2",
+  "conversion_status": "success",
+  "verification_status": "unverified",
+  "verified": false,
+  "numerical_equivalence": false,
+  "numerical_equivalence_tolerance_mw": 0.0001,
+  "normal_inference_allowed": false,
+  "diagnostic_mode_allowed": true,
+  "verification_sample_n": 2520,
+  "max_absolute_difference_mw": 210.70875450441963,
+  "mean_absolute_difference_mw": 0.4577748598881006,
+  "prediction_difference_rmse_mw": 6.906909167826606,
+  "failure_reason": "Maximum absolute difference 210.708755 MW exceeds the 0.0001 MW numerical-equivalence tolerance."
 }

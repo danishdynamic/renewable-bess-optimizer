@@ -148,6 +148,10 @@ Reusable ONNX inference is implemented in `forecasting/inference.py`. It
 validates ordered feature names, dtype, shape, timestamps, and hourly metadata.
 Current artifacts explicitly declare 60-minute resolution and a 60-minute
 horizon. They are hourly models and are not 15-minute production models.
+Day 5 Random Forest ONNX artifacts are verified and loadable. All nine Day 6
+HistGradientBoosting ONNX artifacts are marked unverified and are rejected
+from normal inference. Diagnostic testing requires explicit opt-in and uses a
+separate diagnostic method, not the normal prediction method.
 
 ## Battery Configuration
 

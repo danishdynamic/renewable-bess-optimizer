@@ -36,6 +36,62 @@ class Day7CalibrationTests(unittest.TestCase):
 
 
 class Day7InferenceTests(unittest.TestCase):
+    def test_unverified_hgb_is_rejected_by_default(self):
+        root = Path(__file__).resolve().parents[1]
+        onnx_path = root / "models" / "onnx" / "day6_hgb_quantile_hourly_solar_mw_p10.onnx"
+        with self.assertRaisesRegex(ValueError, "Unverified ONNX model rejected"):
+            HourlyONNXInference(onnx_path)
+
+    def test_hgb_diagnostic_mode_cannot_bypass_normal_predict(self):
+        root = Path(__file__).resolve().parents[1]
+        onnx_path = root / "models" / "onnx" / "day6_hgb_quantile_hourly_solar_mw_p10.onnx"
+        model = HourlyONNXInference(onnx_path, diagnostic_mode=True)
+        features = pd.DataFrame(
+            [np.zeros(len(MODEL_FEATURES), dtype=np.float64)],
+            columns=MODEL_FEATURES,
+        )
+        with self.assertRaisesRegex(ValueError, "cannot use normal predict"):
+            model.predict(features, "2026-12-08 23:00:00+00:00")
+        diagnostic = model.diagnostic_predict(
+            features,
+            "2026-12-08 23:00:00+00:00",
+        )
+        self.assertTrue(diagnostic.loc[0, "diagnostic_output"])
+
+    def test_missing_verification_metadata_is_rejected_even_in_diagnostic_mode(self):
+        root = Path(__file__).resolve().parents[1]
+        source_onnx = root / "models" / "onnx" / "day6_hgb_quantile_hourly_solar_mw_p10.onnx"
+        source_metadata = source_onnx.with_suffix(".json")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary = Path(temporary_directory)
+            onnx_path = temporary / "model.onnx"
+            onnx_path.write_bytes(source_onnx.read_bytes())
+            metadata = json.loads(source_metadata.read_text(encoding="utf-8"))
+            metadata.pop("verified")
+            onnx_path.with_suffix(".json").write_text(
+                json.dumps(metadata),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "Missing ONNX verification metadata"):
+                HourlyONNXInference(onnx_path, diagnostic_mode=True)
+
+    def test_invalid_verification_status_is_rejected(self):
+        root = Path(__file__).resolve().parents[1]
+        source_onnx = root / "models" / "onnx" / "day5_random_forest_hourly_solar_mw.onnx"
+        source_metadata = source_onnx.with_suffix(".json")
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary = Path(temporary_directory)
+            onnx_path = temporary / "model.onnx"
+            onnx_path.write_bytes(source_onnx.read_bytes())
+            metadata = json.loads(source_metadata.read_text(encoding="utf-8"))
+            metadata["verification_status"] = "unknown"
+            onnx_path.with_suffix(".json").write_text(
+                json.dumps(metadata),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "verification_status"):
+                HourlyONNXInference(onnx_path)
+
     def test_rf_onnx_metadata_and_inference_contract(self):
         root = Path(__file__).resolve().parents[1]
         onnx_path = root / "models" / "onnx" / "day5_random_forest_hourly_solar_mw.onnx"

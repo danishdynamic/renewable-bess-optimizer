@@ -10,3 +10,6 @@ This directory contains the hourly forecasting implementation.
 
 All current artifacts use 60-minute resolution and a 60-minute horizon. They
 are not 15-minute production models and do not implement battery optimization.
+The three Day 5 Random Forest ONNX artifacts are verified. The nine Day 6
+HistGradientBoosting ONNX artifacts are unverified and rejected by normal
+inference; isolated diagnostic use requires explicit diagnostic mode.

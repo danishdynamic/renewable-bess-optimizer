@@ -61,5 +61,17 @@
     null,
     47
   ],
-  "onnxruntime_version": "1.23.2"
+  "onnxruntime_version": "1.23.2",
+  "conversion_status": "success",
+  "verification_status": "verified",
+  "verified": true,
+  "numerical_equivalence": true,
+  "numerical_equivalence_tolerance_mw": 0.02,
+  "normal_inference_allowed": true,
+  "diagnostic_mode_allowed": false,
+  "verification_sample_n": 2520,
+  "max_absolute_difference_mw": 0.004121547593967989,
+  "mean_absolute_difference_mw": 0.0004935988853608774,
+  "prediction_difference_rmse_mw": 0.0007513108894391266,
+  "failure_reason": ""
 }

@@ -111,6 +111,13 @@ def convert_random_forests(
                 "input_dtype": "float32",
                 "input_shape": [None, len(MODEL_FEATURES)],
                 "onnxruntime_version": onnxruntime_version,
+                "conversion_status": "success",
+                "verification_status": "verified",
+                "verified": True,
+                "numerical_equivalence": True,
+                "numerical_equivalence_tolerance_mw": RF_MAX_ABSOLUTE_TOLERANCE_MW,
+                "normal_inference_allowed": True,
+                "diagnostic_mode_allowed": False,
             }
             metadata_path = onnx_path.with_suffix(".json")
             metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
@@ -121,6 +128,13 @@ def convert_random_forests(
                 metadata,
             )
             verification.update({"target": target, "model_family": "RandomForestRegressor", "conversion": "success"})
+            metadata.update({
+                "verification_sample_n": verification["n"],
+                "max_absolute_difference_mw": verification["max_absolute_difference"],
+                "mean_absolute_difference_mw": verification["mean_absolute_difference"],
+                "prediction_difference_rmse_mw": verification["rmse_difference"],
+            })
+            metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
             records.append(verification)
             status[str(onnx_path)] = metadata
         except Exception as exc:
@@ -177,6 +191,13 @@ def convert_hist_gradient_boosting(
                     "input_dtype": "float32",
                     "input_shape": [None, len(MODEL_FEATURES)],
                     "onnxruntime_version": onnxruntime_version,
+                    "conversion_status": "success",
+                    "verification_status": "unverified",
+                    "verified": False,
+                    "numerical_equivalence": False,
+                    "numerical_equivalence_tolerance_mw": HGB_MAX_ABSOLUTE_TOLERANCE_MW,
+                    "normal_inference_allowed": False,
+                    "diagnostic_mode_allowed": True,
                 }
                 onnx_path.with_suffix(".json").write_text(
                     json.dumps(metadata, indent=2),
@@ -194,6 +215,20 @@ def convert_hist_gradient_boosting(
                     "model_family": "HistGradientBoostingRegressor",
                     "conversion": "success",
                 })
+                metadata.update({
+                    "verification_sample_n": verification["n"],
+                    "max_absolute_difference_mw": verification["max_absolute_difference"],
+                    "mean_absolute_difference_mw": verification["mean_absolute_difference"],
+                    "prediction_difference_rmse_mw": verification["rmse_difference"],
+                    "failure_reason": (
+                        "Maximum absolute difference exceeded the "
+                        f"{HGB_MAX_ABSOLUTE_TOLERANCE_MW:.0e} MW numerical-equivalence tolerance."
+                    ),
+                })
+                onnx_path.with_suffix(".json").write_text(
+                    json.dumps(metadata, indent=2),
+                    encoding="utf-8",
+                )
                 records.append(verification)
             except Exception as exc:
                 records.append({

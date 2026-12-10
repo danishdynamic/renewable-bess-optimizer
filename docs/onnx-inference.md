@@ -19,6 +19,17 @@ feature matrix. The Random Forest maximum absolute tolerance is 0.02 MW.
 HistGradientBoosting uses a 1e-4 MW maximum absolute tolerance. Conversion
 failure or failed equivalence is documented rather than forced.
 
+All nine Day 6 HistGradientBoosting ONNX artifacts are marked `unverified`.
+Their sidecars preserve conversion status, numerical difference metrics,
+the 1e-4 MW tolerance, and a failure reason. They are not eligible for normal
+ONNX inference.
+
+`HourlyONNXInference` rejects unverified models by default and rejects artifacts
+whose verification metadata is missing or internally invalid. Diagnostic
+testing requires `diagnostic_mode=True` and uses `diagnostic_predict()` rather
+than normal `predict()`. Diagnostic output is not a verification result and
+cannot enter normal inference.
+
 ## Reusable inference
 
 `forecasting/inference.py` exposes `HourlyONNXInference`. It validates exact
